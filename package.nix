@@ -32,6 +32,8 @@ let
         fontconfig
         freetype
         gamemode
+        gcc
+        glibc.dev
         libglvnd
         libx11
         libxcb
@@ -41,10 +43,14 @@ let
         libxkbcommon
         libxrandr
         libxrender
+        libxtst
         libxxf86vm
+        pkg-config
+        procps
         udev
         vulkan-loader
         wayland
+        xdg-utils
         zlib
       ];
 
