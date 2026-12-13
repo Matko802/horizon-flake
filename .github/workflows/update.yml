@@ -1,0 +1,52 @@
+name: Update Horizon
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/update.yml
+      - scripts/update.sh
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: cachix/install-nix-action@v31
+      - name: Update sources.nix
+        id: update
+        run: |
+          if ./scripts/update.sh --check; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            ./scripts/update.sh
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verify package builds
+        if: steps.update.outputs.changed == 'true'
+        run: nix build .#default --no-link --print-out-paths
+      - name: Commit and push sources.nix
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          version="$(sed -n 's/^  version = "\(.*\)";$/\1/p' sources.nix)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sources.nix
+          git commit -m "horizon: update to ${version}"
+          git push origin "HEAD:main"
