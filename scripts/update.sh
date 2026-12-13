@@ -39,9 +39,9 @@ fi
 
 releases="$(curl -fsSL "${auth[@]}" \
   -H 'Accept: application/vnd.github+json' \
-  "https://api.github.com/repos/${upstream_repo}/releases?per_page=30")"
+  "https://api.github.com/repos/${upstream_repo}/releases?per_page=100")"
 
-read -r tag published digest <<<"$(
+release_info="$(
   python3 -c '
 import json, sys
 asset_name = sys.argv[1]
@@ -57,6 +57,13 @@ for release in json.load(sys.stdin):
     break
 ' "${asset}" <<<"${releases}"
 )"
+
+tag=""
+published=""
+digest=""
+if [ -n "${release_info}" ]; then
+  read -r tag published digest <<<"${release_info}"
+fi
 
 if [ -z "${tag}" ]; then
   echo "no launcher release with ${asset} found" >&2
