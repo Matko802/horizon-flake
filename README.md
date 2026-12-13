@@ -61,3 +61,14 @@ Consumers get the new version from `nix flake update horizon-flake`.
 
 Note that scheduled workflows are disabled by GitHub after 60 days without
 repository activity; re-enable them from the Actions tab if that happens.
+
+## Troubleshooting
+
+- `xkbcommon: ERROR: ... unrecognized keysym "dead_hamza" ...`: the AppImage
+  bundles an older libxkbcommon than nixpkgs, and that copy cannot parse the
+  Compose file shipped by the current libX11. The wrapper prepends nixpkgs'
+  libxkbcommon to `LD_LIBRARY_PATH`, so these messages disappear.
+- If the app does not appear in a running desktop shell's application menu,
+  restart the shell or log out and back in. Quickshell (sharkshell) loads the
+  desktop-entry list at startup and does not always notice newly installed
+  entries.

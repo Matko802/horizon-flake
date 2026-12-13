@@ -2,6 +2,7 @@
   appimageTools,
   fetchurl,
   lib,
+  libxkbcommon,
   makeWrapper,
   symlinkJoin,
   sources ? import ./sources.nix,
@@ -58,6 +59,7 @@ let
       install -Dm444 ${appimageContents}/horizon-launcher.desktop $out/share/applications/${pname}.desktop
       substituteInPlace $out/share/applications/${pname}.desktop \
         --replace-fail 'Icon=horizon' 'Icon=${pname}'
+      echo 'StartupNotify=true' >> $out/share/applications/${pname}.desktop
       install -Dm444 ${appimageContents}/horizon.png $out/share/icons/hicolor/512x512/apps/${pname}.png
       install -Dm444 ${appimageContents}/horizon.png $out/share/pixmaps/${pname}.png
     '';
@@ -87,6 +89,7 @@ symlinkJoin {
 
   postBuild = ''
     wrapProgram $out/bin/${pname} \
+      --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [ libxkbcommon ]} \
       --set HORIZON_LAUNCHER_NO_SELF_UPDATE 1 \
       --set HORIZON_LAUNCHER_DESKTOP_EXEC ${pname}
   '';
