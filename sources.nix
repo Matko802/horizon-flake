@@ -1,5 +1,5 @@
 {
-  version = "0.2.157";
-  url = "https://github.com/horizon-rust/horizon/releases/download/launcher%400.2.157/horizon-launcher-linux-x86_64.AppImage";
-  hash = "sha256:46216626d50db03bef9c4707d823ecc18300bda4cff1ac7fa656058840fb34f4";
+  version = "0.2.162";
+  url = "https://github.com/horizon-rust/horizon/releases/download/launcher%400.2.162/horizon-launcher-linux-x86_64.AppImage";
+  hash = "sha256:65d8164e875f9e3a7a33330dd65d0c3b38f579526bc5e5f4a016967bb912b32e";
 }
